@@ -12,6 +12,9 @@ create table outbox (
     updated_at timestamp with time zone not null
 );
 
+create index idx_outbox_new_entity_id on outbox (entity, id) where status = 'NEW';
+create index idx_outbox_in_progress_updated_at on outbox (updated_at) where status = 'IN_PROGRESS';
+
 comment on column outbox.entity is 'Entity name (USER)';
 comment on column outbox.status is 'Outbox status (NEW, IN_PROGRESS, DONE, ERROR)';
 comment on column outbox.entity_id is 'Kafka message key (USER: userId)';
