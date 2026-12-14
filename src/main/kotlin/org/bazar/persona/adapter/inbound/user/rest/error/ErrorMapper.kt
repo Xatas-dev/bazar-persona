@@ -23,6 +23,10 @@ fun DomainException.toHttpError(): HttpError = when (this) {
 
     is UserNotFoundException ->
         httpError(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Пользователь не найден")
+
+    // errors of background processing (e.g. KafkaSendingException from the outbox job) never reach the REST layer
+    else ->
+        httpError(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Internal server error")
 }
 
 private fun httpError(status: HttpStatus, code: String, message: String?): HttpError =

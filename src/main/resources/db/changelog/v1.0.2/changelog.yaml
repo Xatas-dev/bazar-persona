@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: 20261213-00-0-create-outbox-table.sql
+      relativeToChangelogFile: true

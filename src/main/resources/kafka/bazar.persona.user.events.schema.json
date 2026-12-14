@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bazar.persona.user.events",
+  "title": "UserEvent",
+  "description": "Value of a message in topic `bazar.persona.user.events` (env USER_EVENTS_TOPIC). Message key: userId (string UUID); events of one user are ordered. Select the event kind by `type`; ignore unknown types to stay compatible with future events.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "Event kind.",
+      "enum": ["CREATE"]
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/UserCreated" }
+  ],
+  "$defs": {
+    "UserCreated": {
+      "title": "UserCreated",
+      "description": "A new user was registered in the system (first request of the user to bazar-persona).",
+      "type": "object",
+      "required": ["type", "userId", "updatedAt", "username", "displayName"],
+      "properties": {
+        "type": {
+          "const": "CREATE"
+        },
+        "userId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "User id (Keycloak subject). Same as the message key."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last change of the user's public state, UTC ISO-8601 with microsecond precision. Use it to drop stale events."
+        },
+        "username": {
+          "type": "string",
+          "description": "Login (Keycloak preferred_username)."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Name shown to other users. Equals username right after creation."
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "type": "CREATE",
+          "userId": "c02dc157-74bc-4026-9362-f1d1e5e9cab5",
+          "updatedAt": "2026-12-14T16:03:53.942153Z",
+          "username": "pens",
+          "displayName": "pens"
+        }
+      ]
+    }
+  }
+}
