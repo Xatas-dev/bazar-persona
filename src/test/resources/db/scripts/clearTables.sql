@@ -1,1 +1,1 @@
-truncate table bazar_user, user_avatar;
+truncate table bazar_user, user_avatar, outbox;

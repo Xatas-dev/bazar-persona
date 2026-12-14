@@ -1,3 +1,13 @@
+app:
+  database:
+    batch-size: 200
+  jobs:
+    reset-outbox-locks:
+      enabled: true
+      threshold: 60000
+      max-per-run: 5000
+    user-outbox:
+      enabled: true
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/bzrpersona}
@@ -27,6 +37,9 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
       properties:
         spring.json.value.default.type: org.bazar.persona.adapter.inbound.user.kafka.BazarFilesEvent
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
     properties:
       sasl.mechanism: ${KAFKA_SASL_MECHANISM:SCRAM-SHA-512}
       sasl.jaas.config: >
@@ -35,6 +48,10 @@ spring:
         password="${KAFKA_PASSWORD}";
     topics:
       bazar-files-events: ${FILE_EVENTS_TOPIC:bazar.files.events}
+      producers:
+        user-events:
+          name: ${USER_EVENTS_TOPIC:bazar.persona.user.events}
+          enabled: true
 server:
   servlet:
     context-path: /api
